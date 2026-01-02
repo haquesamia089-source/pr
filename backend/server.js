@@ -6,6 +6,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// --- Config
+const ADMIN_PASSWORD = "mysecret123"; // <--- set your password here
+
 // Friendly homepage
 app.get("/", (req, res) => {
   res.send("Love Calculator API is running ❤️");
@@ -21,18 +24,23 @@ app.post("/calculate", (req, res) => {
   const log = `${new Date().toISOString()} | ${name1} ❤️ ${name2}\n`;
   fs.appendFileSync("entries.txt", log);
 
-  // Optional: also log to console
   console.log(`New entry: ${name1} ❤️ ${name2}`);
 
   res.json({ percentage });
 });
 
-// NEW: Admin page to view all entries
+// --- Admin page with password protection
 app.get("/entries", (req, res) => {
+  const password = req.query.password;
+
+  if (password !== ADMIN_PASSWORD) {
+    res.status(401).send("❌ Unauthorized. Please provide the correct password as ?password=YOUR_PASSWORD");
+    return;
+  }
+
   try {
     const data = fs.readFileSync("entries.txt", "utf-8");
 
-    // Very simple styled page
     const html = `
       <html>
       <head>
